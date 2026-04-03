@@ -54,7 +54,8 @@ const Order = () => {
 
       <div className="grid grid-cols-3 md:grid-cols-6 gap-6 px-8 mt-8 md:px-16">
         {grocerydata.map((item, i) => (
-          <div key={i} className="text-center">
+          <div key={i} className="text-center"
+          onClick={() => navigate(`/grocery/${item.title.toLowerCase()}`)}>
             <img
               src={item.img}
               alt={item.title}

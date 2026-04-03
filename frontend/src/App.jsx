@@ -12,6 +12,7 @@ import ItemDetails from './pages/ItemDetails'
 import CartItem from './component/Cart'
 import { CartProvider } from "./context/CartContext";
 import CreateAccount from './pages/CreateAccount'
+import GroceryPage from './pages/GroceryPage'
 
 
 const App = () => {
@@ -45,6 +46,9 @@ const App = () => {
         <Route path='/dashboard/:title/:name' element={<ItemDetails cart={cart} setCart={setCart}/>}/>
         <Route path='/cart' element={<CartItem cart={cart} setCart={setCart}/>}/>
         <Route path='/order/:title' element={<Menu/>}/>
+        <Route path="/signup" element={<CreateAccount />} />
+        <Route path='/grocery/:category' element={<GroceryPage/>}/>
+
 
       </Routes>
 

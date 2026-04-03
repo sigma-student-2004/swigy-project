@@ -1,121 +1,109 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { sendOtp, signup, verifyOtp } from "../services/authServices.js";
 
 const CreateAccount = ({ openLogin }) => {
-    const navigate = useNavigate();
+  const navigate = useNavigate();
 
-    const [formData, setFormData] = useState({
-        name: "",
-        email: "",
-        password: "",
-        mobile: "",
-        otp: "",
-    });
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    password: "",
+    mobile: "",
+    otp: "",
+  });
 
-    const handleChange = (e) => {
-        setFormData({ ...formData, [e.target.name]: e.target.value });
-    };
+  const [loading, setLoading] = useState(false);
+  const [otpLoading, setOtpLoading] = useState(false);
+  const [msg, setMsg] = useState("");
+  const [err, setErr] = useState("");
 
-    const handleSubmit = (e) => {
-        e.preventDefault();
-        console.log(formData);
-    };
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
 
-    return (
-        <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4">
+  // ✅ Send OTP
+  const handleSendOtp = async () => {
+    if (!formData.mobile) {
+      return setErr("Enter mobile first");
+    }
 
-            <form
-                onSubmit={handleSubmit}
-                className="bg-white w-full max-w-sm sm:max-w-md md:max-w-lg p-6 sm:p-8 rounded-2xl shadow-lg"
-            >
-                <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-center mb-5 sm:mb-6">
-                    Create Account
-                </h2>
+    try {
+      setOtpLoading(true);
+      setErr("");
+      const res = await sendOtp(formData.mobile);
+      setMsg(res.message);
+    } catch (error) {
+      setErr(error.response?.data?.message || "OTP failed");
+    } finally {
+      setOtpLoading(false);
+    }
+  };
 
-                {/* Name */}
-                <input
-                    type="text"
-                    name="name"
-                    placeholder="Full Name"
-                    value={formData.name}
-                    onChange={handleChange}
-                    className="w-full mb-3 p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
-                />
+  // ✅ FINAL SUBMIT
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
-                {/* Email */}
-                <input
-                    type="email"
-                    name="email"
-                    placeholder="Email"   // ya "" agar bilkul blank chahiye
-                    value={formData.email}
-                    onChange={handleChange}
-                    autoComplete="off"   // ✅ important
-                    className="w-full mb-3 p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
-                />
+    const { name, email, password, mobile, otp } = formData;
 
-                {/* Password */}
-                <input
-                    type="password"
-                    name="password"
-                    placeholder="Password" // ya "" agar blank chahiye
-                    value={formData.password}
-                    onChange={handleChange}
-                    autoComplete="new-password"  // ✅ autofill stop karega
-                    className="w-full mb-3 p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
-                />
+    if (!name || !email || !password || !mobile || !otp) {
+      return setErr("All fields required");
+    }
 
-                {/* Mobile */}
-                <input
-                    type="tel"
-                    name="mobile"
-                    placeholder="Mobile Number"
-                    value={formData.mobile}
-                    onChange={handleChange}
-                    className="w-full mb-3 p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
-                />
+    try {
+      setLoading(true);
+      setErr("");
+      setMsg("");
 
-                {/* OTP */}
-                <div className="flex flex-col sm:flex-row gap-2 mb-4">
-                    <input
-                        type="text"
-                        name="otp"
-                        placeholder="Enter OTP"
-                        value={formData.otp}
-                        onChange={handleChange}
-                        className="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
-                    />
-                    <button
-                        type="button"
-                        className="w-full sm:w-auto bg-blue-500 text-white px-4 py-3 rounded-lg hover:bg-blue-600 transition"
-                    >
-                        Send OTP
-                    </button>
-                </div>
+      // 🔥 STEP 1: Verify OTP
+      await verifyOtp(mobile, otp);
 
-                {/* Submit */}
-                <button
-                    type="submit"
-                    className="w-full bg-green-500 text-white p-3 rounded-lg hover:bg-green-600 transition"
-                >
-                    Create Account
-                </button>
+      // 🔥 STEP 2: Create Account
+      const res = await signup({
+        name,
+        email,
+        password,
+        mobile,
+      });
 
-                {/* Login Link */}
-                <p className="text-center mt-4 text-sm">
-                    Already have an account?{" "}
-                    <span
-                        className="text-blue-500 cursor-pointer font-semibold hover:underline"
-                        onClick={() => {
-                            openLogin();
-                            navigate("/");
-                        }}
-                    >
-                        Login
-                    </span>
-                </p>
-            </form>
+      setMsg(res.message || "Account created");
+
+      setTimeout(() => navigate("/"), 1500);
+
+    } catch (error) {
+      setErr(error.response?.data?.message || "Signup failed");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex justify-center items-center bg-gray-100 px-4">
+      <form onSubmit={handleSubmit} className="bg-white w-full max-w-md p-6 rounded-xl shadow-md">
+
+        <h2 className="text-2xl font-bold text-center mb-5">Create Account</h2>
+
+        {msg && <p className="text-green-500 text-center">{msg}</p>}
+        {err && <p className="text-red-500 text-center">{err}</p>}
+
+        <input name="name" placeholder="Name" onChange={handleChange} className="w-full p-3 mb-3 border rounded" />
+        <input name="email" placeholder="Email" onChange={handleChange} className="w-full p-3 mb-3 border rounded" />
+        <input name="password" placeholder="Password" onChange={handleChange} className="w-full p-3 mb-3 border rounded" />
+        <input name="mobile" placeholder="Mobile" onChange={handleChange} className="w-full p-3 mb-3 border rounded" />
+
+        <div className="flex gap-2 mb-3">
+          <input name="otp" placeholder="OTP" onChange={handleChange} className="w-full p-3 border rounded" />
+          <button type="button" onClick={handleSendOtp} className="bg-blue-500 text-white px-3 rounded">
+            {otpLoading ? "..." : "OTP"}
+          </button>
         </div>
-    );
+
+        <button type="submit" className="w-full bg-green-500 text-white p-3 rounded">
+          {loading ? "Creating..." : "Create Account"}
+        </button>
+      </form>
+    </div>
+  );
 };
 
 export default CreateAccount;
