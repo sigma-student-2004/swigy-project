@@ -27,7 +27,7 @@ const userSchema = new mongoose.Schema({
         minlength:[6,"Password must be at least 6 characters"]
     },
 
-    contact:{
+    mobile:{
         type:Number,
         required:[true,"Contact number is required"],
         validate:{
@@ -36,7 +36,8 @@ const userSchema = new mongoose.Schema({
             },
             message:"Contact number must be 10 digits"
         }
-    }
+    },
+    
 
 },{
     timestamps:true
