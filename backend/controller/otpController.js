@@ -1,12 +1,11 @@
 import Employee from "../models/otpModel.js";
-import { sendSms } from "../utils/sendOtp.js";
-
+import { sendEmail } from "../utils/sendEmail.js";
 export const sendOtp = async (req, res) => {
   try {
-    const { mobile } = req.body;
+    const { email } = req.body;
 
-    if (!mobile) {
-      return res.status(400).json({ message: "Mobile required" });
+    if (!email) {
+      return res.status(400).json({ message: "email required" });
     }
 
     const otp = Math.floor(100000 + Math.random() * 900000);
@@ -14,10 +13,10 @@ export const sendOtp = async (req, res) => {
     // expiry 5 min
     const otpExpiry = new Date(Date.now() + 5 * 60 * 1000);
 
-    let user = await Employee.findOne({ mobile });
+    let user = await Employee.findOne({ email });
 
     if (!user) {
-      user = new Employee({ mobile });
+      user = new Employee({ email });
     }
 
     user.otp = otp;
@@ -25,7 +24,7 @@ export const sendOtp = async (req, res) => {
 
     await user.save();
 
-    await sendSms(mobile, otp);
+    await sendEmail(email, otp);
 
     res.json({
       success: true,
@@ -43,9 +42,9 @@ export const sendOtp = async (req, res) => {
 
 
 export const verifyOtp = async (req, res) => {
-  const { mobile, otp } = req.body;
+  const { email, otp } = req.body;
 
-  const user = await Employee.findOne({ mobile });
+  const user = await Employee.findOne({ email });
 
   if (!user) {
     return res.status(404).json({ message: "User not found" });

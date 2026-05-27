@@ -1,12 +1,12 @@
 import api from "../api";
 
-export const sendOtp = async (mobile) => {
-  const res = await api.post("/send-otp", { mobile });
+export const sendOtp = async (email) => {
+  const res = await api.post("/send-otp", { email });
   return res.data;
 };
 
-export const verifyOtp = async (mobile, otp) => {
-  const res = await api.post("/verify-otp", { mobile, otp });
+export const verifyOtp = async (email, otp) => {
+  const res = await api.post("/verify-otp", { email, otp });
   return res.data;
 };
 

@@ -13,7 +13,7 @@ export const createAccount = async (req, res) => {
     }
 
     // ✅ Check OTP verified from DB
-    const otpUser = await Employee.findOne({ mobile });
+    const otpUser = await Employee.findOne({ email });
 
     if (!otpUser || otpUser.isVerified !== true) {
       return res.status(400).json({

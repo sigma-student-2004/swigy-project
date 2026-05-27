@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 
 const employeeSchema = new mongoose.Schema(
   {
-    mobile: {
+    email: {
       type: String,
       required: true,
       unique: true,
